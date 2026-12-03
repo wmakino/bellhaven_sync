@@ -1,0 +1,46 @@
+name: Daily Bellhaven CRM Sync
+
+on:
+  schedule:
+    # Run daily at 06:00 UTC (12:00 AM CST / 1:00 AM CDT)
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore decision state DB
+        uses: actions/cache/restore@v4
+        with:
+          path: data/sync.db
+          key: bellhaven-sync-db-${{ github.run_id }}
+          restore-keys: |
+            bellhaven-sync-db-
+
+      - name: Run daily scrape & proposal sync (read-only against CRM)
+        env:
+          CRM_API_BASE: ${{ vars.CRM_API_BASE || 'https://analyst-assessment-production.up.railway.app/api/v1' }}
+          BELLHAVEN_BASE_URL: ${{ vars.BELLHAVEN_BASE_URL || 'https://analyst-assessment-production.up.railway.app' }}
+          CRM_API_TOKEN: ${{ secrets.CRM_API_TOKEN }}
+          DB_PATH: data/sync.db
+        run: python -m bellhaven_sync sync
+
+      - name: Persist updated decision state DB
+        uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/sync.db
+          key: bellhaven-sync-db-${{ github.run_id }}

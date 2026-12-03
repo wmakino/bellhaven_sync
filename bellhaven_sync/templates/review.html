@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bellhaven CRM Sync | Review Workbench</title>
+  <style>
+    :root { --bg:#F4F6F8; --card:#FFF; --subtle:#EDF1F4; --ink:#16242F; --muted:#526373; --line:#D5DEE6; --green:#1D5B4C; --green-soft:#E5F1EE; --amber:#B45309; --amber-soft:#FEF3C7; --red:#B91C1C; --red-soft:#FEE2E2; --blue:#1E4E79; --blue-soft:#E8F0F8; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin:0; font:0.9375rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+    :where(a:any-link,button,input,select,textarea,summary,[tabindex="0"]):focus-visible { outline:3px solid var(--green); outline-offset:2px; }
+    .topbar { background:var(--ink); color:#fff; border-block-end:3px solid var(--green); padding:0.9rem 1.5rem; }
+    .topbar-inner, main { max-inline-size:1380px; margin-inline:auto; }
+    .topbar-inner { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; }
+    h1 { margin:0; font-size:1.25rem; }
+    .sub { margin:0.1rem 0 0; font-size:0.84rem; color:#C7D3DD; }
+    .actions { display:flex; flex-wrap:wrap; align-items:center; gap:0.65rem; }
+    .pill { font-size:0.8rem; background:rgba(255,255,255,.12); color:#DCE6EE; padding:0.35rem 0.75rem; border-radius:999px; }
+    .btn, a.btn { display:inline-flex; align-items:center; min-block-size:36px; padding:0.4rem 0.9rem; border-radius:6px; font:600 0.875rem/1 inherit; border:1px solid transparent; cursor:pointer; text-decoration:none; }
+    .btn-primary { background:var(--green); color:#fff; }
+    .btn-primary:hover { background:#154539; }
+    .btn-ghost { border-color:rgba(255,255,255,.35); color:#fff; background:transparent; }
+    .btn-danger { background:#fff; color:var(--red); border-color:#E8B4B4; }
+    .btn-danger:hover { background:var(--red-soft); }
+    main { padding:1.2rem 1.5rem 2.5rem; }
+    .flash { padding:0.7rem 1rem; border-radius:6px; margin-block-end:1rem; border-inline-start:4px solid var(--green); background:var(--green-soft); font-weight:500; }
+    .flash.err { border-inline-start-color:var(--red); background:var(--red-soft); color:var(--red); }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.85rem; margin-block-end:1rem; }
+    .tabs, .filters { display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center; }
+    .tab { padding:0.42rem 0.8rem; border-radius:6px; border:1px solid var(--line); background:var(--card); color:var(--muted); text-decoration:none; font-weight:600; font-size:0.85rem; }
+    .tab.active { background:var(--ink); color:#fff; border-color:var(--ink); }
+    input, select, textarea { font:inherit; font-size:0.875rem; padding:0.4rem 0.65rem; border:1px solid #BAC7D3; border-radius:6px; background:#fff; min-block-size:36px; }
+    .split { display:grid; grid-template-columns:minmax(340px,43%) 1fr; gap:1.2rem; align-items:start; }
+    .panel { background:var(--card); border:1px solid var(--line); border-radius:8px; min-inline-size:0; }
+    .scroll-box { overflow:auto; max-block-size:74dvh; scrollbar-gutter:stable; overscroll-behavior:contain; }
+    .inspector { padding:1.2rem 1.35rem; }
+    table { inline-size:100%; border-collapse:collapse; }
+    thead { position:sticky; inset-block-start:0; background:var(--subtle); z-index:1; }
+    th { text-align:start; font-size:0.75rem; color:var(--muted); padding:0.65rem 0.8rem; border-block-end:1px solid var(--line); }
+    td { padding:0.6rem 0.8rem; border-block-end:1px solid #E9EFF4; vertical-align:top; }
+    tr.selected { background:var(--green-soft); }
+    td a.row-link { color:var(--ink); font-weight:600; text-decoration:none; display:block; }
+    td a.row-link:hover { text-decoration:underline; }
+    .muted { font-size:0.8rem; color:var(--muted); }
+    .mono { font-family:ui-monospace,"Cascadia Code","SF Mono",Menlo,monospace; font-size:0.8rem; }
+    .badge { display:inline-block; font-size:0.74rem; font-weight:600; padding:0.16rem 0.55rem; border-radius:999px; white-space:nowrap; }
+    .b-chow { background:var(--amber-soft); color:#92400E; } .b-create { background:var(--blue-soft); color:var(--blue); }
+    .b-dup { background:var(--red-soft); color:var(--red); } .b-dep { background:#F3E8FF; color:#6B21A8; }
+    .b-upd { background:var(--subtle); color:var(--ink); } .b-approved { background:var(--green-soft); color:var(--green); }
+    .sop { background:var(--amber-soft); border-inline-start:4px solid var(--amber); padding:0.7rem 0.9rem; border-radius:0 6px 6px 0; margin-block:0.8rem; font-size:0.875rem; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:0.85rem; margin-block:0.9rem; }
+    .card { background:#FAFBFD; border:1px solid var(--line); border-radius:6px; padding:0.8rem 0.95rem; }
+    .card h3 { margin:0 0 0.5rem; font-size:0.85rem; color:var(--muted); display:flex; justify-content:space-between; gap:0.5rem; }
+    .card a { color:var(--green); text-decoration:none; }
+    dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:0.25rem 0.7rem; font-size:0.83rem; }
+    dt { color:var(--muted); font-weight:600; } dd { margin:0; word-break:break-word; }
+    .diff-from { color:var(--red); } .diff-to { color:var(--green); font-weight:600; }
+    .form-box { margin-block-start:1rem; padding-block-start:1rem; border-block-start:1px solid var(--line); display:flex; flex-direction:column; gap:0.65rem; }
+    .form-box label { font-size:0.8rem; font-weight:600; color:var(--muted); display:block; margin-block-end:0.2rem; }
+    .form-box textarea, .form-box input { inline-size:100%; }
+    pre { margin:0.5rem 0 0; padding:0.7rem; background:var(--ink); color:#EAF0F6; border-radius:6px; overflow-x:auto; font-size:0.78rem; }
+    @media (max-width:960px) { .split { grid-template-columns:1fr; } .scroll-box { max-block-size:none; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <h1>Bellhaven CRM Sync</h1>
+        <p class="sub">Daily reconciliation between Bellhaven Senior Living and Meridian CRM</p>
+      </div>
+      <div class="actions">
+        {% if last_run %}
+          <span class="pill">Last sync: {{ format_ts(last_run["finishedAt"]) }} ({{ last_run["scrapedCount"] }} web / {{ last_run["crmAccountCount"] }} CRM)</span>
+        {% else %}
+          <span class="pill">No sync runs yet</span>
+        {% end %}
+        <a class="btn btn-ghost" href="{{ crm_browser_base }}" target="_blank" rel="noopener noreferrer">Open Meridian CRM</a>
+        <form method="post" action="/sync">
+          <button type="submit" class="btn btn-primary">Run Sync Pipeline</button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% if msg %}
+      <div class="flash{% if err %} err{% end %}" role="status">{{ msg }}</div>
+    {% end %}
+
+    <div class="toolbar">
+      <nav aria-label="Proposal queues" class="tabs">
+        <a class="tab{% if tab == 'pending' %} active{% end %}" href="/?tab=pending">Pending Review ({{ counts["pending"] }})</a>
+        <a class="tab{% if tab == 'approved' %} active{% end %}" href="/?tab=approved">Approved &amp; Applied ({{ counts["approved"] }})</a>
+        <a class="tab{% if tab == 'rejected' %} active{% end %}" href="/?tab=rejected">Rejected ({{ counts["rejected"] }})</a>
+        <a class="tab{% if tab == 'clean' %} active{% end %}" href="/?tab=clean">Matched Clean ({{ counts["matchedClean"] }})</a>
+        <a class="tab{% if tab == 'runs' %} active{% end %}" href="/?tab=runs">Sync History</a>
+      </nav>
+
+      {% if tab in ('pending', 'approved', 'rejected', 'clean') %}
+      <search>
+        <form method="get" action="/" class="filters">
+          <input type="hidden" name="tab" value="{{ tab }}">
+          <label for="q" style="position:absolute;left:-9999px">Filter</label>
+          <input id="q" type="search" name="q" value="{{ q }}" placeholder="Search facility, city, or ID">
+          {% if tab != 'clean' %}
+          <select name="action" aria-label="Filter by action type">
+            {% for val, lbl in action_options %}
+              <option value="{{ val }}"{% if action == val %} selected{% end %}>{{ lbl }}</option>
+            {% end %}
+          </select>
+          {% end %}
+          <button type="submit" class="btn" style="background:#fff;border-color:var(--line)">Filter</button>
+        </form>
+      </search>
+      {% end %}
+    </div>
+
+    {% if tab in ('pending', 'approved', 'rejected') %}
+    <div class="split">
+      <div class="panel scroll-box" tabindex="0" role="region" aria-label="Proposal queue">
+        <table>
+          <caption style="position:absolute;left:-9999px">Reconciliation proposals</caption>
+          <thead><tr><th scope="col">Facility / Account</th><th scope="col">Action</th><th scope="col">Status</th></tr></thead>
+          <tbody>
+            {% if not filtered_proposals %}
+              <tr><td colspan="3" class="muted">No proposals match this view.</td></tr>
+            {% end %}
+            {% for p in filtered_proposals %}
+              <tr{% if selected and p['id'] == selected['id'] %} class="selected"{% end %}>
+                <td>
+                  <a class="row-link" href="/?tab={{ tab }}&id={{ p['id'] }}&q={{ url_escape(q) }}&action={{ action }}">{{ p['title'] }}</a>
+                  <div class="muted">{{ p['subtitle'] }}</div>
+                </td>
+                <td><span class="badge {{ badge_class(p['actionType']) }}">{{ p['categoryLabel'] }}</span></td>
+                <td><span class="badge {% if p['status']=='approved' %}b-approved{% elif p['status']=='rejected' %}b-dup{% else %}b-chow{% end %}">{{ p['status'] }}</span></td>
+              </tr>
+            {% end %}
+          </tbody>
+        </table>
+      </div>
+
+      <aside class="panel scroll-box inspector" aria-label="Proposal evidence and decision">
+        {% if not selected %}
+          <p class="muted">Select a proposal on the left to inspect evidence and approve or reject.</p>
+        {% else %}
+          {% set ev = selected['evidence'] %}
+          <span class="badge {{ badge_class(selected['actionType']) }}">{{ selected['categoryLabel'] }}</span>
+          <h2 style="margin:0.35rem 0 0.15rem;font-size:1.15rem">{{ selected['title'] }}</h2>
+          <div class="muted">{{ selected['subtitle'] }}</div>
+          <p>{{ ev['summary'] }}</p>
+
+          {% if ev.get('sopRule') %}
+            <div class="sop"><strong>{{ ev['sopRule'] }}</strong><div>{{ ev['sopReason'] }}</div></div>
+          {% end %}
+
+          <div class="cards">
+            {% if ev.get('websiteCommunity') %}
+              {% set w = ev['websiteCommunity'] %}
+              <section class="card">
+                <h3><span>Bellhaven Website</span><a href="{{ w['url'] }}" target="_blank" rel="noopener noreferrer">View webpage</a></h3>
+                <dl>
+                  <dt>Name</dt><dd>{{ w['name'] }}</dd>
+                  <dt>Address</dt><dd>{{ w['street'] }}, {{ w['city'] }}, {{ w['state'] }} {{ w['zip'] }}</dd>
+                  <dt>Care</dt><dd>{{ ", ".join(w['careOfferings']) }} -> {{ w['primaryCareType'] }}</dd>
+                  <dt>Phone</dt><dd>{{ w['phone'] }}</dd>
+                  <dt>Admin</dt><dd>{{ w['administrator'] }}</dd>
+                  <dt>Source</dt><dd class="mono">{{ ", ".join(w['discoveredFrom']) }}</dd>
+                </dl>
+              </section>
+            {% end %}
+
+            {% if ev.get('crmAccount') %}
+              {% set c = ev['crmAccount'] %}
+              <section class="card">
+                <h3><span>Meridian CRM</span><a href="{{ crm_browser_base }}/{{ c['account_id'] }}" target="_blank" rel="noopener noreferrer">View in CRM</a></h3>
+                <dl>
+                  <dt>ID</dt><dd class="mono">{{ c['account_id'] }}</dd>
+                  <dt>Name</dt><dd>{{ c['name'] }}</dd>
+                  <dt>Parent</dt><dd>{{ c['parent_name'] or '(No Parent)' }}</dd>
+                  <dt>Address</dt><dd>{{ c['billing_street'] }}, {{ c['billing_city'] }}, {{ c['billing_state'] }} {{ c['billing_zip'] }}</dd>
+                  <dt>Care / Status</dt><dd>{{ c['care_type'] }} · {{ c['status'] }}</dd>
+                  <dt>Phone</dt><dd>{{ c['phone'] }}</dd>
+                  <dt>Rev / AR</dt><dd>${{ "{:,}".format(c['lifetime_revenue']) }} / ${{ "{:,}".format(c['outstanding_ar']) }}</dd>
+                </dl>
+              </section>
+            {% end %}
+
+            {% if ev.get('relatedCrmAccount') %}
+              {% set r = ev['relatedCrmAccount'] %}
+              <section class="card">
+                <h3><span>Linked / Surviving CRM</span><a href="{{ crm_browser_base }}/{{ r['account_id'] }}" target="_blank" rel="noopener noreferrer">View in CRM</a></h3>
+                <dl>
+                  <dt>ID</dt><dd class="mono">{{ r['account_id'] }}</dd>
+                  <dt>Name</dt><dd>{{ r['name'] }}</dd>
+                  <dt>Parent</dt><dd>{{ r['parent_name'] or '(No Parent)' }}</dd>
+                  <dt>Address</dt><dd>{{ r['billing_street'] }}, {{ r['billing_city'] }}, {{ r['billing_state'] }} {{ r['billing_zip'] }}</dd>
+                  <dt>Rev / AR</dt><dd>${{ "{:,}".format(r['lifetime_revenue']) }} / ${{ "{:,}".format(r['outstanding_ar']) }}</dd>
+                </dl>
+              </section>
+            {% end %}
+          </div>
+
+          {% if ev.get('matchSignals') %}
+            <h3 style="margin:0.8rem 0 0.35rem;font-size:0.9rem">Supporting evidence{% if ev.get('matchScore') is not None %} (score {{ ev['matchScore'] }}){% end %}</h3>
+            <ul style="margin:0;padding-inline-start:1.2rem;font-size:0.85rem">{% for s in ev['matchSignals'] %}<li>{{ s }}</li>{% end %}</ul>
+          {% end %}
+
+          {% if ev.get('rejectedDecoys') %}
+            <h3 style="margin:0.8rem 0 0.35rem;font-size:0.9rem">Excluded near-miss decoys</h3>
+            <ul style="margin:0;padding-inline-start:1.2rem;font-size:0.84rem">{% for d in ev['rejectedDecoys'] %}<li>{{ d['name'] }} ({{ d['accountId'] }}, {{ d['address'] }}) — {{ d['reasonExcluded'] }}</li>{% end %}</ul>
+          {% end %}
+
+          {% if ev.get('fieldDiffs') %}
+            <h3 style="margin:0.8rem 0 0.35rem;font-size:0.9rem">Proposed CRM changes</h3>
+            <table style="border:1px solid var(--line);font-size:0.83rem">
+              <thead><tr><th scope="col">Field</th><th scope="col">Current CRM</th><th scope="col">Proposed</th></tr></thead>
+              <tbody>
+                {% for diff in ev['fieldDiffs'] %}
+                  <tr><td class="mono">{{ diff['field'] }}</td><td class="diff-from">{{ diff['from'] }}</td><td class="diff-to">{{ diff['to'] }}</td></tr>
+                {% end %}
+              </tbody>
+            </table>
+          {% end %}
+
+          <details style="margin-block-start:0.85rem">
+            <summary style="cursor:pointer;font-weight:600;font-size:0.84rem">Inspect exact API payload</summary>
+            <pre>{{ pretty_ops }}</pre>
+          </details>
+
+          {% if selected['status'] == 'pending' %}
+            <form method="post" action="/proposals/{{ selected['id'] }}/approve" class="form-box">
+              {% if selected['appliedResult'] %}
+                <div class="muted">{{ selected['appliedResult'] }}</div>
+              {% end %}
+              {% if selected['actionType'] == 'departed_review' %}
+              <div>
+                <label for="status">CRM status to apply</label>
+                <select id="status" name="status">
+                  {% for opt in ('Needs Review', 'Inactive', 'Active') %}
+                    <option value="{{ opt }}"{% if selected['operations'].get('patchAccount', {}).get('changes', {}).get('status') == opt %} selected{% end %}>{{ opt }}</option>
+                  {% end %}
+                </select>
+              </div>
+              {% end %}
+              <div>
+                <label for="note">CRM account note (optional override)</label>
+                <textarea id="note" name="note" rows="2">{{ default_note }}</textarea>
+              </div>
+              <div>
+                <label for="reviewerNote">Reviewer note (audit log)</label>
+                <input id="reviewerNote" type="text" name="reviewerNote" placeholder="e.g., Verified address and CHOW billing hold">
+              </div>
+              <div class="actions">
+                <button type="submit" class="btn btn-primary">Approve &amp; Apply to CRM</button>
+                <button type="submit" formaction="/proposals/{{ selected['id'] }}/reject" class="btn btn-danger">Reject Proposal</button>
+              </div>
+            </form>
+          {% else %}
+            <div class="form-box">
+              <div class="muted">Decided {{ format_ts(selected['decidedAt']) }}{% if selected['reviewerNote'] %} — {{ selected['reviewerNote'] }}{% end %}</div>
+              {% if selected['appliedResult'] %}<div>{{ selected['appliedResult'] }}</div>{% end %}
+              {% if selected['status'] == 'approved' %}
+                <form method="post" action="/proposals/{{ selected['id'] }}/revert" class="actions" style="margin-block-start:0.35rem">
+                  <button type="submit" class="btn btn-danger">Revert CRM Write</button>
+                  {% if selected['actionType'] in ('create_account', 'chow_create_and_link') %}
+                    <span class="muted">Marks created account Inactive (API has no delete) and returns proposal to Pending.</span>
+                  {% else %}
+                    <span class="muted">Restores original CRM fields from snapshot and returns proposal to Pending.</span>
+                  {% end %}
+                </form>
+              {% end %}
+            </div>
+          {% end %}
+        {% end %}
+      </aside>
+    </div>
+
+    {% elif tab == 'clean' %}
+    <div class="panel scroll-box">
+      <table>
+        <thead><tr><th scope="col">Website Community</th><th scope="col">CRM Account</th><th scope="col">Location</th><th scope="col">Care Type</th><th scope="col">Signals</th></tr></thead>
+        <tbody>
+          {% for r in filtered_clean %}
+            <tr>
+              <td><a href="{{ r['websiteCommunity']['url'] }}" target="_blank" rel="noopener noreferrer">{{ r['websiteCommunity']['name'] }}</a></td>
+              <td><a href="{{ crm_browser_base }}/{{ r['crmAccount']['account_id'] }}" target="_blank" rel="noopener noreferrer">{{ r['crmAccount']['name'] }}</a><div class="muted mono">{{ r['crmAccount']['account_id'] }}</div></td>
+              <td>{{ r['websiteCommunity']['street'] }}, {{ r['websiteCommunity']['city'] }}, {{ r['websiteCommunity']['state'] }} {{ r['websiteCommunity']['zip'] }}</td>
+              <td>{{ r['crmAccount']['care_type'] }}</td>
+              <td class="muted">{{ " · ".join(r['matchSignals']) }}</td>
+            </tr>
+          {% end %}
+        </tbody>
+      </table>
+    </div>
+
+    {% elif tab == 'runs' %}
+    <div class="panel scroll-box">
+      <table>
+        <thead><tr><th scope="col">Run</th><th scope="col">Finished</th><th scope="col">Scraped</th><th scope="col">CRM</th><th scope="col">Clean</th><th scope="col">New</th><th scope="col">Skipped Decided</th><th scope="col">Skipped Pending</th></tr></thead>
+        <tbody>
+          {% for r in runs %}
+            <tr><td class="mono">#{{ r['id'] }}</td><td>{{ format_ts(r['finishedAt']) }}</td><td>{{ r['scrapedCount'] }}</td><td>{{ r['crmAccountCount'] }}</td><td>{{ r['matchedCleanCount'] }}</td><td>{{ r['proposalsCreated'] }}</td><td>{{ r['proposalsSkippedDecided'] }}</td><td>{{ r['proposalsSkippedPending'] }}</td></tr>
+          {% end %}
+        </tbody>
+      </table>
+    </div>
+    {% end %}
+  </main>
+</body>
+</html>
